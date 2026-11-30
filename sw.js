@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ai-bridge-relay-v9.1.19';
+const CACHE_NAME = 'ai-bridge-relay-버전 미상';
 const urlsToCache = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 self.addEventListener('install', e => {
   self.skipWaiting();
