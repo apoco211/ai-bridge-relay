@@ -1,34 +1,911 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ai-bridge-relay</title>
-<style>
-  body { margin:0; font-family: -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif; background:#fff; color:#111; display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:100vh; text-align:center; }
-  .icon { width:120px; height:120px; background:#6366f1; border-radius:28px; display:flex; align-items:center; justify-content:center; font-size:64px; box-shadow:0 8px 24px rgba(0,0,0,0.15); }
-  h1 { margin:24px 0 8px; font-size:28px; font-weight:900; }
-  p { opacity:0.6; font-size:14px; }
-  .badge { margin-top:16px; padding:6px 12px; background:#6366f1; color:#fff; border-radius:999px; font-size:12px; font-weight:700; }
-</style>
-<link rel="manifest" href="./manifest.json?v=9.1.19-1795997398259">
-<link rel="apple-touch-icon" href="./apple-touch-icon.png?v=9.1.19-1795997398259">
-<meta name="theme-color" content="#10b981">
-<meta name="apple-mobile-web-app-title" content="ai-bridge-relay">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=9.1.19-1795997398259">
-<link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png?v=9.1.19-1795997398259">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>AI 릴레이 중계 보드</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-sub: #f8fafc;
+      --border: #dfe4ec;
+      --text: #18202c;
+      --text-muted: #5e6a7d;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --accent-user: #fefce8;
+      --accent-user-border: #fde047;
+      --danger: #dc2626;
+      --success: #16a34a;
+      --shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+      --radius: 14px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-sub: #162032;
+      --border: #334155;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #60a5fa;
+      --primary-soft: #1e3a5f;
+      --accent-user: #292518;
+      --accent-user-border: #854d0e;
+      --danger: #ef4444;
+      --success: #22c55e;
+      --shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0 0 88px 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    /* Top Navigation */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: var(--shadow);
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .brand {
+      font-weight: 800;
+      font-size: 17px;
+      letter-spacing: -0.3px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .session-bar {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    select, input[type="text"], textarea {
+      font-family: inherit;
+      font-size: 16px; /* Prevents iOS Safari auto-zoom */
+      color: var(--text);
+      background: var(--surface-sub);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      width: 100%;
+      transition: border-color 0.15s;
+    }
+
+    select:focus, input[type="text"]:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 92px;
+      line-height: 1.5;
+    }
+
+    .session-select {
+      flex: 1;
+      padding: 8px 10px;
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    button {
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 9px 12px;
+      min-height: 40px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      white-space: nowrap;
+      transition: transform 0.06s, background 0.15s;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    button.btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    button.btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    button.btn-soft {
+      background: var(--primary-soft);
+      border-color: transparent;
+      color: var(--primary);
+    }
+
+    button.btn-danger {
+      color: var(--danger);
+      border-color: transparent;
+      background: transparent;
+      padding: 6px 8px;
+      min-height: 32px;
+    }
+
+    button.btn-sm {
+      padding: 6px 10px;
+      min-height: 34px;
+      font-size: 13px;
+    }
+
+    /* Main Container */
+    main {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .step-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .field-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+
+    /* AI Pills */
+    .ai-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .ai-pill {
+      padding: 7px 11px;
+      min-height: 36px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: var(--surface-sub);
+      color: var(--text-muted);
+    }
+
+    .ai-pill.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .row-2col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    @media (max-width: 480px) {
+      .row-2col {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .prompt-preview {
+      background: var(--surface-sub);
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 13px;
+      color: var(--text-muted);
+      white-space: pre-wrap;
+      max-height: 150px;
+      overflow-y: auto;
+    }
+
+    .action-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.6fr;
+      gap: 8px;
+    }
+
+    .user-note-box {
+      background: var(--accent-user);
+      border: 1px solid var(--accent-user-border);
+      border-radius: 12px;
+      padding: 10px;
+    }
+
+    .user-note-box textarea {
+      background: var(--surface);
+      min-height: 70px;
+    }
+
+    .next-step-bar {
+      display: flex;
+      justify-content: center;
+      padding: 4px 0 12px;
+    }
+
+    .next-step-btn {
+      width: 100%;
+      padding: 13px;
+      font-size: 15px;
+      border-style: dashed;
+      border-width: 1.5px;
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #111827;
+      color: #ffffff;
+      padding: 11px 18px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 100;
+      max-width: 90vw;
+      text-align: center;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+    }
+
+    #toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .collapsed-body {
+      display: none;
+    }
+
+    .collapsed-summary {
+      font-size: 13px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  </style>
 </head>
 <body>
-<div class="icon">🤖</div>
-<h1>ai-bridge-relay</h1>
-<p>AI가 생성한 PWA 앱 - v9.1.19</p>
-<div class="badge">#6366f1 🤖</div>
+
+<header>
+  <div class="header-top">
+    <div class="brand">🔄 AI 릴레이 중계 보드</div>
+    <div class="header-actions">
+      <button type="button" class="btn-sm btn-soft" onclick="copyFullTranscript()" title="전체 대화 기록 복사">📋 전체복사</button>
+      <button type="button" class="btn-sm" id="themeBtn" onclick="toggleTheme()" aria-label="테마 전환">🌙</button>
+    </div>
+  </div>
+  <div class="session-bar">
+    <select id="sessionSelect" class="session-select" onchange="switchSession(this.value)"></select>
+    <button type="button" class="btn-sm btn-primary" onclick="createNewSession()">+ 새 토론</button>
+    <button type="button" class="btn-danger" onclick="deleteCurrentSession()" title="현재 토론 삭제">🗑️</button>
+  </div>
+</header>
+
+<main id="appMain"></main>
+
+<div id="toast"></div>
+
 <script>
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').then(r=>console.log('SW ok', r.scope)).catch(e=>console.log('SW fail', e)));
-}
+  const STORAGE_KEY = 'ai_relay_board_v1';
+  const THEME_KEY = 'ai_relay_theme_v1';
+
+  const AI_TARGETS = [
+    { id: 'gemini', name: 'Gemini', url: 'https://gemini.google.com/app' },
+    { id: 'meta', name: 'Meta AI', url: 'https://www.meta.ai' },
+    { id: 'chatgpt', name: 'ChatGPT', url: 'https://chatgpt.com' },
+    { id: 'claude', name: 'Claude', url: 'https://claude.ai/new' },
+    { id: 'perplexity', name: 'Perplexity', url: 'https://www.perplexity.ai' }
+  ];
+
+  const ROLE_PRESETS = [
+    {
+      id: 'draft',
+      label: '1단계: 초안 및 핵심 구조 제안',
+      instruction: '아래 주제에 대해 핵심 논점과 실행 가능한 초안을 구조화해서 제안해 줘.'
+    },
+    {
+      id: 'critique',
+      label: '2단계: 비판적 검토 및 허점 찾기',
+      instruction: '앞서 제시된 AI의 의견을 검토해서 놓친 허점, 현실적 제약, 반론 포인트를 날카롭게 짚어 줘.'
+    },
+    {
+      id: 'expand',
+      label: '3단계: 대안 보완 및 관점 확장',
+      instruction: '앞선 논의와 내 추가 의견을 바탕으로, 더 나은 대안과 구체적인 아이디어를 보완해 줘.'
+    },
+    {
+      id: 'synthesize',
+      label: '최종: 전체 논의 종합 및 결론 도출',
+      instruction: '지금까지 오간 여러 AI의 의견과 내 코멘트를 모두 종합해서, 가장 균형 잡힌 최종 결론과 실행 단계를 정리해 줘.'
+    },
+    {
+      id: 'custom',
+      label: '직접 입력 (자유 지시)',
+      instruction: ''
+    }
+  ];
+
+  let state = {
+    currentSessionId: null,
+    sessions: []
+  };
+
+  function uid() {
+    return Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  }
+
+  function createDefaultSession(index = 1) {
+    return {
+      id: uid(),
+      title: `새 AI 릴레이 #${index}`,
+      topic: '',
+      createdAt: new Date().toISOString(),
+      steps: [
+        {
+          id: uid(),
+          aiId: 'gemini',
+          presetId: 'draft',
+          customInstruction: ROLE_PRESETS[0].instruction,
+          contextMode: 'prev', // 'prev' | 'all'
+          response: '',
+          userNote: '',
+          collapsed: false,
+          showPreview: false
+        }
+      ]
+    };
+  }
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.sessions) && parsed.sessions.length > 0) {
+          state = parsed;
+          if (!state.sessions.some(s => s.id === state.currentSessionId)) {
+            state.currentSessionId = state.sessions[0].id;
+          }
+          return;
+        }
+      }
+    } catch (e) {}
+    const first = createDefaultSession(1);
+    state = { currentSessionId: first.id, sessions: [first] };
+    saveState();
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) {
+      showToast('저장 공간이 부족합니다.');
+    }
+  }
+
+  function getCurrentSession() {
+    return state.sessions.find(s => s.id === state.currentSessionId) || state.sessions[0];
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(el._timer);
+    el._timer = setTimeout(() => el.classList.remove('show'), 2400);
+  }
+
+  // Synchronous copy optimized for iOS Safari before window.open
+  function copyTextSync(text) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.top = '-9999px';
+    ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    ta.setSelectionRange(0, text.length);
+    let ok = false;
+    try {
+      ok = document.execCommand('copy');
+    } catch (e) {}
+    document.body.removeChild(ta);
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).catch(() => {});
+    }
+    return ok;
+  }
+
+  function getAiName(aiId) {
+    const found = AI_TARGETS.find(a => a.id === aiId);
+    return found ? found.name : 'AI';
+  }
+
+  function buildPromptForStep(session, stepIndex) {
+    const step = session.steps[stepIndex];
+    const parts = [];
+
+    if (session.topic.trim()) {
+      parts.push(`[핵심 주제]\n${session.topic.trim()}`);
+    }
+
+    if (stepIndex > 0) {
+      if (step.contextMode === 'all') {
+        const historyBlocks = [];
+        for (let i = 0; i < stepIndex; i++) {
+          const prev = session.steps[i];
+          const prevAi = getAiName(prev.aiId);
+          if (prev.response.trim()) {
+            historyBlocks.push(`- ${i + 1}단계 (${prevAi}) 의견:\n${prev.response.trim()}`);
+          }
+          if (prev.userNote.trim()) {
+            historyBlocks.push(`- 사용자(나)의 중간 코멘트:\n${prev.userNote.trim()}`);
+          }
+        }
+        if (historyBlocks.length > 0) {
+          parts.push(`[지금까지의 논의 흐름]\n${historyBlocks.join('\n\n')}`);
+        }
+      } else {
+        // 'prev' mode: only immediately preceding step
+        const prev = session.steps[stepIndex - 1];
+        const prevAi = getAiName(prev.aiId);
+        if (prev.response.trim()) {
+          parts.push(`[이전 AI(${prevAi})의 답변]\n${prev.response.trim()}`);
+        }
+        if (prev.userNote.trim()) {
+          parts.push(`[사용자(나)의 추가 의견 및 방향]\n${prev.userNote.trim()}`);
+        }
+      }
+    }
+
+    const instr = (step.customInstruction || '').trim();
+    if (instr) {
+      parts.push(`[이번 단계 요청사항]\n${instr}`);
+    }
+
+    return parts.join('\n\n---\n\n');
+  }
+
+  function copyStepPrompt(stepId, openTab = false) {
+    const session = getCurrentSession();
+    const idx = session.steps.findIndex(s => s.id === stepId);
+    if (idx === -1) return;
+
+    const promptText = buildPromptForStep(session, idx);
+    if (!promptText.trim()) {
+      showToast('먼저 핵심 주제나 요청사항을 입력해 주세요.');
+      return;
+    }
+
+    copyTextSync(promptText);
+    const step = session.steps[idx];
+    const ai = AI_TARGETS.find(a => a.id === step.aiId) || AI_TARGETS[0];
+
+    if (openTab) {
+      showToast(`복사 완료! ${ai.name} 탭을 엽니다.`);
+      window.open(ai.url, '_blank');
+    } else {
+      showToast('조립된 프롬프트가 클립보드에 복사되었습니다.');
+    }
+  }
+
+  async function pasteToResponse(stepId) {
+    const session = getCurrentSession();
+    const step = session.steps.find(s => s.id === stepId);
+    if (!step) return;
+
+    if (navigator.clipboard && navigator.clipboard.readText) {
+      try {
+        const text = await navigator.clipboard.readText();
+        if (text) {
+          step.response = text;
+          saveState();
+          render();
+          showToast('클립보드 내용을 붙여넣었습니다.');
+          return;
+        }
+      } catch (e) {
+        // iOS Safari may block programmatic readText if permission denied
+      }
+    }
+    const ta = document.getElementById(`resp-${stepId}`);
+    if (ta) {
+      ta.focus();
+      showToast('입력창을 길게 눌러 [붙여넣기]를 선택해 주세요.');
+    }
+  }
+
+  function addNextStep() {
+    const session = getCurrentSession();
+    const lastStep = session.steps[session.steps.length - 1];
+
+    // Rotate next suggested AI automatically
+    const rotation = ['gemini', 'meta', 'chatgpt', 'claude'];
+    const lastIdx = rotation.indexOf(lastStep ? lastStep.aiId : 'gemini');
+    const nextAiId = rotation[(lastIdx + 1) % rotation.length];
+
+    // Pick next logical preset
+    const nextStepNum = session.steps.length;
+    const preset = ROLE_PRESETS[Math.min(nextStepNum, ROLE_PRESETS.length - 2)];
+
+    session.steps.push({
+      id: uid(),
+      aiId: nextAiId,
+      presetId: preset.id,
+      customInstruction: preset.instruction,
+      contextMode: nextStepNum >= 2 ? 'all' : 'prev',
+      response: '',
+      userNote: '',
+      collapsed: false,
+      showPreview: false
+    });
+
+    saveState();
+    render();
+    showToast(`${session.steps.length}단계 (${getAiName(nextAiId)}) 카드가 추가되었습니다.`);
+  }
+
+  function removeStep(stepId) {
+    const session = getCurrentSession();
+    if (session.steps.length <= 1) {
+      showToast('최소 1개의 단계는 유지해야 합니다.');
+      return;
+    }
+    session.steps = session.steps.filter(s => s.id !== stepId);
+    saveState();
+    render();
+  }
+
+  function updateTopic(val) {
+    const session = getCurrentSession();
+    session.topic = val;
+    const trimmed = val.trim();
+    if (trimmed) {
+      session.title = trimmed.length > 22 ? trimmed.slice(0, 22) + '…' : trimmed;
+    }
+    saveState();
+    renderSessionSelect();
+  }
+
+  function updateStepField(stepId, field, value) {
+    const session = getCurrentSession();
+    const step = session.steps.find(s => s.id === stepId);
+    if (!step) return;
+
+    step[field] = value;
+
+    if (field === 'presetId') {
+      const found = ROLE_PRESETS.find(p => p.id === value);
+      if (found && found.id !== 'custom') {
+        step.customInstruction = found.instruction;
+      }
+    }
+
+    saveState();
+
+    // Update live preview if open without losing textarea focus
+    const idx = session.steps.findIndex(s => s.id === stepId);
+    const previewEl = document.getElementById(`preview-${stepId}`);
+    if (previewEl && idx !== -1) {
+      previewEl.textContent = buildPromptForStep(session, idx);
+    }
+
+    if (field === 'aiId' || field === 'presetId' || field === 'contextMode' || field === 'collapsed' || field === 'showPreview') {
+      render();
+    }
+  }
+
+  function createNewSession() {
+    const nextNum = state.sessions.length + 1;
+    const newSess = createDefaultSession(nextNum);
+    state.sessions.unshift(newSess);
+    state.currentSessionId = newSess.id;
+    saveState();
+    render();
+    showToast('새 토론 보드를 생성했습니다.');
+  }
+
+  function switchSession(sessionId) {
+    state.currentSessionId = sessionId;
+    saveState();
+    render();
+  }
+
+  function deleteCurrentSession() {
+    if (state.sessions.length <= 1) {
+      const fresh = createDefaultSession(1);
+      state.sessions = [fresh];
+      state.currentSessionId = fresh.id;
+      saveState();
+      render();
+      showToast('내용을 초기화했습니다.');
+      return;
+    }
+    state.sessions = state.sessions.filter(s => s.id !== state.currentSessionId);
+    state.currentSessionId = state.sessions[0].id;
+    saveState();
+    render();
+    showToast('토론 기록을 삭제했습니다.');
+  }
+
+  function copyFullTranscript() {
+    const session = getCurrentSession();
+    const lines = [`# ${session.title}`, ''];
+    if (session.topic.trim()) {
+      lines.push(`## 핵심 주제\n${session.topic.trim()}`, '');
+    }
+    session.steps.forEach((step, i) => {
+      lines.push(`## STEP ${i + 1} · ${getAiName(step.aiId)}`);
+      if (step.customInstruction.trim()) {
+        lines.push(`**요청:** ${step.customInstruction.trim()}`);
+      }
+      if (step.response.trim()) {
+        lines.push(`\n**${getAiName(step.aiId)} 답변:**\n${step.response.trim()}`);
+      }
+      if (step.userNote.trim()) {
+        lines.push(`\n**내 의견:**\n${step.userNote.trim()}`);
+      }
+      lines.push('\n---\n');
+    });
+    copyTextSync(lines.join('\n'));
+    showToast('전체 릴레이 기록이 마크다운으로 복사되었습니다.');
+  }
+
+  function toggleTheme() {
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    const next = isDark ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    localStorage.setItem(THEME_KEY, next);
+    document.getElementById('themeBtn').textContent = next === 'dark' ? '☀️' : '🌙';
+  }
+
+  function initTheme() {
+    const saved = localStorage.getItem(THEME_KEY);
+    if (saved === 'dark') {
+      document.documentElement.setAttribute('data-theme', 'dark');
+      document.getElementById('themeBtn').textContent = '☀️';
+    }
+  }
+
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function renderSessionSelect() {
+    const sel = document.getElementById('sessionSelect');
+    sel.innerHTML = state.sessions
+      .map(s => `<option value="${s.id}" ${s.id === state.currentSessionId ? 'selected' : ''}>${escapeHtml(s.title)}</option>`)
+      .join('');
+  }
+
+  function render() {
+    renderSessionSelect();
+    const session = getCurrentSession();
+    const main = document.getElementById('appMain');
+
+    let html = `
+      <section class="card">
+        <div class="field-label">
+          <span>📌 핵심 주제 / 최초 질문</span>
+          <span style="font-weight:500;">자동 저장됨</span>
+        </div>
+        <textarea
+          placeholder="예: 40~60대 대상 스마트폰 AI 활용 강의 커리큘럼을 짜려고 해. 어떤 순서와 실습 예제가 좋을까?"
+          oninput="updateTopic(this.value)"
+        >${escapeHtml(session.topic)}</textarea>
+      </section>
+    `;
+
+    session.steps.forEach((step, idx) => {
+      const aiName = getAiName(step.aiId);
+      const assembled = buildPromptForStep(session, idx);
+      const summaryText = step.response.trim()
+        ? step.response.trim().slice(0, 60) + '…'
+        : '아직 답변이 기록되지 않았습니다.';
+
+      html += `
+        <section class="card">
+          <div class="card-header">
+            <span class="step-badge">STEP ${idx + 1} · ${escapeHtml(aiName)}</span>
+            <div style="display:flex; gap:4px; align-items:center;">
+              <button type="button" class="btn-sm" onclick="updateStepField('${step.id}', 'collapsed', ${!step.collapsed})">
+                ${step.collapsed ? '펼치기 ▾' : '접기 ▴'}
+              </button>
+              ${session.steps.length > 1 ? `<button type="button" class="btn-danger" onclick="removeStep('${step.id}')" title="단계 삭제">✕</button>` : ''}
+            </div>
+          </div>
+
+          ${step.collapsed ? `<div class="collapsed-summary">${escapeHtml(summaryText)}</div>` : ''}
+
+          <div class="${step.collapsed ? 'collapsed-body' : ''}" style="display:${step.collapsed ? 'none' : 'flex'}; flex-direction:column; gap:12px;">
+            <div>
+              <div class="field-label"><span>1. 질문할 AI 선택</span></div>
+              <div class="ai-pills">
+                ${AI_TARGETS.map(ai => `
+                  <button
+                    type="button"
+                    class="ai-pill ${step.aiId === ai.id ? 'active' : ''}"
+                    onclick="updateStepField('${step.id}', 'aiId', '${ai.id}')"
+                  >${ai.name}</button>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="row-2col">
+              <div>
+                <div class="field-label"><span>2. 역할 템플릿</span></div>
+                <select onchange="updateStepField('${step.id}', 'presetId', this.value)">
+                  ${ROLE_PRESETS.map(p => `
+                    <option value="${p.id}" ${step.presetId === p.id ? 'selected' : ''}>${p.label}</option>
+                  `).join('')}
+                </select>
+              </div>
+              ${idx > 0 ? `
+                <div>
+                  <div class="field-label"><span>이전 대화 포함 범위</span></div>
+                  <select onchange="updateStepField('${step.id}', 'contextMode', this.value)">
+                    <option value="prev" ${step.contextMode === 'prev' ? 'selected' : ''}>직전 AI 답변 + 내 의견만</option>
+                    <option value="all" ${step.contextMode === 'all' ? 'selected' : ''}>전체 누적 흐름 모두 포함</option>
+                  </select>
+                </div>
+              ` : ''}
+            </div>
+
+            <div>
+              <div class="field-label">
+                <span>이번 단계 요청 문구 (수정 가능)</span>
+                <button type="button" class="btn-sm" style="padding:2px 8px; min-height:26px; font-size:12px;" onclick="updateStepField('${step.id}', 'showPreview', ${!step.showPreview})">
+                  ${step.showPreview ? '미리보기 닫기' : '조립된 프롬프트 보기'}
+                </button>
+              </div>
+              <textarea
+                style="min-height:66px;"
+                placeholder="이번 AI에게 시킬 구체적인 지시를 입력하세요."
+                oninput="updateStepField('${step.id}', 'customInstruction', this.value)"
+              >${escapeHtml(step.customInstruction)}</textarea>
+            </div>
+
+            ${step.showPreview ? `<div class="prompt-preview" id="preview-${step.id}">${escapeHtml(assembled)}</div>` : ''}
+
+            <div class="action-grid">
+              <button type="button" onclick="copyStepPrompt('${step.id}', false)">📋 복사만</button>
+              <button type="button" class="btn-primary" onclick="copyStepPrompt('${step.id}', true)">🚀 복사 & ${escapeHtml(aiName)} 열기</button>
+            </div>
+
+            <div>
+              <div class="field-label">
+                <span>3. ${escapeHtml(aiName)} 답변 기록</span>
+                <button type="button" class="btn-sm btn-soft" style="padding:2px 9px; min-height:28px; font-size:12px;" onclick="pasteToResponse('${step.id}')">📥 붙여넣기</button>
+              </div>
+              <textarea
+                id="resp-${step.id}"
+                placeholder="${escapeHtml(aiName)} 탭에서 답변을 복사한 뒤 여기에 붙여넣으세요."
+                oninput="updateStepField('${step.id}', 'response', this.value)"
+              >${escapeHtml(step.response)}</textarea>
+            </div>
+
+            <div class="user-note-box">
+              <div class="field-label" style="color:var(--text);">
+                <span>✍️ 내 코멘트 / 다음 AI에게 넘길 방향 (선택)</span>
+              </div>
+              <textarea
+                placeholder="예: 이 부분은 현실성이 떨어지니 제외하고, 초보자 눈높이에 맞춰 다시 검토해 달라고 하자."
+                oninput="updateStepField('${step.id}', 'userNote', this.value)"
+              >${escapeHtml(step.userNote)}</textarea>
+            </div>
+          </div>
+        </section>
+      `;
+    });
+
+    html += `
+      <div class="next-step-bar">
+        <button type="button" class="next-step-btn" onclick="addNextStep()">➕ 다음 AI 단계 추가하기</button>
+      </div>
+    `;
+
+    main.innerHTML = html;
+  }
+
+  initTheme();
+  loadState();
+  render();
 </script>
 </body>
 </html>
